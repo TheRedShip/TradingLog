@@ -15,7 +15,7 @@ class DatabaseService:
 		"""Create database file if it doesn't exist"""
 		if not os.path.exists(self.db_path):
 			os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
-			self._write_db({"trades": []})
+			self._write_db({})
 	
 	def _read_db(self) -> dict:
 		"""Read database from JSON file"""
@@ -27,6 +27,11 @@ class DatabaseService:
 		with open(self.db_path, 'w', encoding='utf-8') as f:
 			json.dump(data, f, indent=2, ensure_ascii=False)
 	
+	def get_all_accounts(self) -> List[str]:
+		"""Get all accounts"""
+		db = self._read_db()
+		return list(db.keys())
+
 	def create_trade(self, trade_data: TradeCreate, account: str) -> Trade:
 		"""Create a new trade"""
 		db = self._read_db()

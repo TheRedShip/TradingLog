@@ -63,7 +63,7 @@ const Dashboard: React.FC<DashboardProps> = ({ trade }) => {
 	const equity_data = useMemo(() => {
 		let balance = 0;
 		
-		return trade.trades.map((t: Trade) => {
+		const equity = trade.trades.map((t: Trade) => {
 			const val = t.result === 'Win' ? Number(t.pnl) : t.result === 'Loss' ? -Number(t.pnl) : 0;
 			balance += val;
 
@@ -72,6 +72,36 @@ const Dashboard: React.FC<DashboardProps> = ({ trade }) => {
 				balance: Number(balance.toFixed(2))
 			}
 		});
+
+		equity.unshift({date: 'Start', balance: 0});
+
+		return equity;
+	}, [trade.trades]);
+
+	const streaks = useMemo(() => {
+		if (trade.trades.length === 0) return {best: 0, worst: 0};
+		
+		let current = 0;
+		let bestStreak = 0;
+		let worstStreak = 0;
+
+		for (let i = trade.trades.length - 1; i >= 0; i--) {
+			const t = trade.trades[i];
+
+			if (t.result === 'Win' || t.result === 'BE') {
+				if (current >= 0) current++;
+				else current = 1;
+				
+				if (current > bestStreak) bestStreak = current;
+			} else if (t.result === 'Loss') {
+				if (current <= 0) current--;
+				else current = -1;
+				
+				if (current < worstStreak) worstStreak = current;
+			}
+		}
+
+		return {best: bestStreak, worst: worstStreak};
 	}, [trade.trades]);
 
 	return (
@@ -164,7 +194,18 @@ const Dashboard: React.FC<DashboardProps> = ({ trade }) => {
 				</GlassCard>
 
 				<GlassCard className="p-6 max-h-[500px] flex flex-col">
-					<h3 className="text-lg font-semibold text-white mb-6">Recent Activity</h3>
+					<div className="flex flex-row justify-between gap-2 items-center mb-6">
+						<h3 className="text-lg font-semibold text-white self-start">Recent Activity</h3>
+						<div className="flex flex-col">
+							<h4 className="text-lg font-semibold text-white">Streaks</h4>
+							{/* <p className="text-sm">test</p> */}
+							<div className="flex flex-row justify-center gap-2 text-sm font-semibold">
+								<span className="text-emerald-400">{streaks.best}</span>
+								<span className="text-slate-500 font-light">|</span>
+								<span className="text-rose-400">{Math.abs(streaks.worst)}</span>
+							</div>
+						</div>
+					</div>
 					<div className="space-y-4 overflow-y-auto pr-2">
 						{[...trade.trades].reverse().map((trade, idx) => (
 							<div key={idx} className="flex items-center justify-between p-3 rounded-lg hover:bg-white/5 transition-colors border border-transparent hover:border-white/5 cursor-pointer">

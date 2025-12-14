@@ -9,7 +9,7 @@ class TradeBase(BaseModel):
 	symbol: str = Field(...)
 	position: Literal["Long", "Short"] = Field(...)
 	
-	strategy: List[str] = Field(...)
+	strategy: Optional[List[str]] = Field([])
 	trends: List[str] = Field(...)
 	
 	result: str = Field(...)

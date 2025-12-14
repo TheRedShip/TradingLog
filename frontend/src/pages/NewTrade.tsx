@@ -18,7 +18,8 @@ interface NewTradeProps {
 const NewTrade: React.FC<NewTradeProps> = ({ trade, account }) => {
 	const [formData, setFormData] = useState<Partial<Trade>>({
 		date: new Date().toISOString().split('T')[0],
-		trends: []
+		trends: [],
+		strategy: []
 	});
 	const [file, setFile] = useState<File | null>(null);
 	const [loading, setLoading] = useState(false);

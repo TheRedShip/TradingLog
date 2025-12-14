@@ -29,6 +29,11 @@ const Calendar: React.FC<CalendarProps> = ({ trade }) => {
 			runningBalance += tradePnL;
 		});
 
+		// round pnl values
+		Object.keys(stats).forEach(date => {
+			stats[date].pnl = Math.round(stats[date].pnl * 100) / 100;
+		});
+
 		return stats;
 	}, [trade.trades, trade.initial_capital]);
 

@@ -72,11 +72,10 @@ interface useTradeReturn {
 }
 
 const useTrade = (): useTradeReturn => {
-	const [selectedAccount, setSelectedAccount] = useState<string>('Training');
+	const [selectedAccount, setSelectedAccount] = useState<string>('Live');
 	const [tradeClass, setTradeClass] = useState<TradeClass | undefined>();
 
 	useEffect(() => {
-		console.log("Fetching trades for account:", selectedAccount);
 		(async () => {
 			const response = await tradeService.getTrades(selectedAccount);
 			if (!response.ok)

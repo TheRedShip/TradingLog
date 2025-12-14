@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.api.routes import trades, analytics
+from app.api.routes import trades, analytics, accounts
 from app.core.config import settings
 from app.api.routes import files
 
@@ -22,6 +22,7 @@ app.add_middleware(
 # Include routers
 app.include_router(trades.router, prefix="/api/trades", tags=["trades"])
 app.include_router(files.router, prefix="/api/files", tags=["files"])
+app.include_router(accounts.router, prefix="/api/accounts", tags=["accounts"])
 # app.include_router(analytics.router, prefix="/api/analytics", tags=["analytics"])
 
 @app.get("/")

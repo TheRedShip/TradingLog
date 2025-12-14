@@ -1,22 +1,33 @@
 import { Award, Briefcase, ChevronRightIcon, DollarSign, Paperclip, Train, User } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { accountService } from "../../services/account.service";
 
 interface AccountSelectorProps {
 	selected: string;
 	onSelect: (a: string) => void;
 }
 
-const ACCOUNTS = ['Training', 'Paper', 'Live'];
-
 // 5. Account Selector Component
 const AccountSelector: React.FC<AccountSelectorProps> = ({ selected, onSelect }) => {
     const [isOpen, setIsOpen] = useState(false);
+    const [accounts, setAccounts] = useState<string[]>([]);
 
     const getIcon = (acc: string) => {
-        if (acc === 'Training') return <User className="w-4 h-4" />;
-        if (acc === 'Paper') return <Paperclip className="w-4 h-4" />;
-        return <DollarSign className="w-4 h-4" />;
+        const iconList = [DollarSign, Paperclip, User, User, User];
+		const index = accounts.indexOf(acc) % iconList.length;
+		const IconComponent = iconList[index] || Briefcase;
+        return <IconComponent className="w-4 h-4" />;
     };
+
+    useEffect(() => {
+        (async () => {
+            const response = await accountService.getAccounts();
+            if (!response.ok)
+                return ;
+
+            setAccounts(response.data);
+        })();
+    }, [])
 
     return (
         <div className="relative z-50">
@@ -36,7 +47,7 @@ const AccountSelector: React.FC<AccountSelectorProps> = ({ selected, onSelect })
 
             {isOpen && (
                 <div className="absolute right-0 top-full mt-2 w-48 bg-slate-900/95 backdrop-blur-xl border border-white/10 rounded-xl shadow-2xl overflow-hidden animate-fadeIn">
-                    {ACCOUNTS.map((acc) => (
+                    {accounts.map((acc) => (
                         <button
                             key={acc}
                             onClick={() => {
